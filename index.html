@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>On-Call Shift Availability Survey</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 80%;
+      max-width: 600px;
+      margin: 30px auto;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      text-align: center;
+    }
+    .question {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    .options {
+      margin-bottom: 20px;
+    }
+    .options label {
+      display: block;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .summary {
+      margin-top: 20px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>On-Call Shift Availability Survey</h1>
+    <div class="question" id="questionText"></div>
+    <div class="options">
+      <label>
+        <input type="radio" name="availability" value="Yes" id="optionYes"> Yes
+      </label>
+      <label>
+        <input type="radio" name="availability" value="Yes, if needed" id="optionYesIfNeeded"> Yes, if needed
+      </label>
+      <label>
+        <input type="radio" name="availability" value="No" id="optionNo"> No
+      </label>
+    </div>
+    <button id="submitButton">Submit</button>
+    <div id="summary" class="summary"></div>
+  </div>
+
+  <script>
+    const startDate = new Date(2025, 9, 6); // October 6, 2025
+    const numDays = 120;
+    let currentDate = new Date(startDate);
+    const responses = {};
+
+    function formatDate(date) {
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    function displayQuestion() {
+      const questionText = `Are you available for the on-call shift on ${formatDate(currentDate)}?`;
+      document.getElementById("questionText").textContent = questionText;
+    }
+
+    function saveResponse() {
+      const selectedOption = document.querySelector('input[name="availability"]:checked');
+      if (!selectedOption) {
+        alert("Please select an option before submitting.");
+        return;
+      }
+      const availability = selectedOption.value;
+      const formattedDate = formatDate(currentDate);
+      responses[formattedDate] = availability;
+
+      // Move to next day
+      currentDate.setDate(currentDate.getDate() + 1);
+
+      // If there are more days, show the next question
+      if (currentDate <= new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + numDays - 1)) {
+        displayQuestion();
+        // Reset radio buttons
+        document.querySelector('input[name="availability"]:checked').checked = false;
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      let summaryHTML = "<h2>Survey Complete!</h2><p>Here are your responses:</p><ul>";
+      for (let date in responses) {
+        summaryHTML += `<li>${date}: ${responses[date]}</li>`;
+      }
+      summaryHTML += "</ul>";
+      document.getElementById("summary").innerHTML = summaryHTML;
+      document.getElementById("submitButton").disabled = true;
+    }
+
+    document.getElementById("submitButton").addEventListener("click", saveResponse);
+
+    // Initialize the survey by displaying the first question
+    displayQuestion();
+  </script>
+
+</body>
+</html>
